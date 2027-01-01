@@ -16,13 +16,30 @@ Render 免费版文件系统临时、重启丢数据）。站内钱包 / 订单�
    - **Build command**：`echo no build needed`（前端已是构建好的静态文件；Netlify 会自动 `npm install` 装 `@netlify/blobs`）
    - **Publish directory**：`public`
    - **Functions directory**：`netlify/functions`
-   - 环境变量：**不需要添加任何变量**（Blobs 自动开通；不要设 `LOCAL_DB`，那是本地测试用的）。
+   - 环境变量：Blobs 自动开通（不要设 `LOCAL_DB`，那是本地测试用的）；管理员密码需要加一个变量，见下面「管理员账号」一节。
 4. 点 **Deploy**，等一两分钟，访问分配的 `https://<随机名>.netlify.app`。
    改名：**Site configuration → General → Site name** 改成想要的名字，域名变成 `https://<名字>.netlify.app`。
 5. 以后改代码推到 GitHub，Netlify 自动重新部署，Blobs 里的数据不受影响。
 
 接口路由（`netlify.toml` 已配）：前端 `POST /actions` 与 `/api/actions` 都转发到 Function，
 其余路径 SPA fallback 到 `index.html`，`/healthz` 健康检查。
+
+## 管理员账号
+
+管理员用户名固定为 `admin`（普通用户不能注册这个用户名），密码由环境变量
+`ADMIN_PASSWORD` 提供，代码里没有默认密码。没设这个变量时管理员登录会提示未配置。
+
+在 Netlify 上设置（已部署的站点也可以补设）：
+
+1. 打开 https://app.netlify.com 登录 → 点进本站点。
+2. **Site configuration → Environment variables → Add a variable**。
+3. Key 填 `ADMIN_PASSWORD`，Value 填你自己定的管理员密码（建议 12 位以上、不要和别的账号共用），保存。
+4. 环境变量改完要重新部署才生效：**Deploys → Trigger deploy → Deploy site**，等部署完成。
+5. 打开网站，用账号 `admin` + 刚设的密码登录，个人中心会出现「管理后台」入口：
+   总览（注册用户数/订单数/在架账号/消息数）、注册用户列表、用户发的消息（可回复，
+   用户在消息中心的「在线客服」里能看到回复）、订单列表、账号发布列表。
+6. 以后想改管理员密码：改 `ADMIN_PASSWORD` 的值后重新部署即可，旧密码立即失效
+   （已登录的管理员会话需退出重登）。
 
 ## 本地测试
 
@@ -33,14 +50,16 @@ node server.mjs        # 等价本地服务，数据存 data/db.json，打开 ht
 npx netlify dev
 ```
 
-环境变量（仅本地 `server.mjs` 用）：`PORT`（默认 3000）、`DATA_DIR`（默认 `./data`）。
+环境变量（仅本地 `server.mjs` 用）：`PORT`（默认 3000）、`DATA_DIR`（默认 `./data`）、
+`ADMIN_PASSWORD`（本地测管理员登录时设，如 `ADMIN_PASSWORD=你的密码 node server.mjs`）。
 Function 本地直测可设 `LOCAL_DB=1` 改用文件存数据。
 
 ## 安全说明
 
 - 会话令牌与密码盐使用密码学安全随机（`crypto.randomBytes`）。
 - 密码使用 scrypt 强哈希存储（N=16384），旧版 SHA-256 哈希在登录成功时自动迁移。
-- 包内不包含任何密码、密钥或真实用户数据。
+- 包内不包含任何密码、密钥或真实用户数据；管理员密码只从环境变量 `ADMIN_PASSWORD` 读取。
+- 所有管理员接口（`adminData` / `adminReply`）都校验管理员会话，普通用户调不了。
 
 ## 已知限制
 
