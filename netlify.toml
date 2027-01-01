@@ -1,0 +1,29 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo no build needed"
+
+[functions]
+  node_bundler = "esbuild"
+
+# 前端调用 ./actions，转发到 Function
+[[redirects]]
+  from = "/actions"
+  to = "/.netlify/functions/actions"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/healthz"
+  to = "/.netlify/functions/actions"
+  status = 200
+
+# SPA fallback（静态文件优先，不会覆盖 assets）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
