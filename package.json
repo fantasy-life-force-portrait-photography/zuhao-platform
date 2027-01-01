@@ -1,0 +1,8 @@
+{
+  "name": "zuhao-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "游戏账号租赁平台（独立部署版，零依赖）",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" }
+}
